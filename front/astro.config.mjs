@@ -9,7 +9,7 @@ import { AstroPWAIntegration } from '@vite-pwa/astro';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://checo-barber.vercel.app',
+  site: 'https://checobarberr.vercel.app',
   output: 'server',
   adapter: vercel(),
   
