@@ -1,0 +1,35 @@
+---
+/**
+   Página única del catálogo para TODOS los idiomas (reemplaza la carpeta pages/en/).
+     es (sin prefijo): /   /categoria/1   /producto/1   /carrito
+     en:               /en /en/category/1 /en/product/1 /en/cart
+   El idioma lo detecta Astro (Astro.currentLocale) por el prefijo de la URL, y los nombres
+   de los segmentos salen de src/i18n/translations.json: un idioma nuevo no necesita
+   carpetas ni páginas nuevas, solo su bloque en el JSON.
+   Las demás páginas (citas, login, checkout, panel...) son archivos normales y tienen prioridad.
+*/
+import { matchRoute } from '@/i18n/routes'
+import { getLang } from '@/i18n/ui'
+import { loadCategory, loadHome, loadProduct } from '@/presentation/components/catalog/loaders'
+import HomePage from '@/presentation/components/catalog/HomePage.astro'
+import CategoryPage from '@/presentation/components/catalog/CategoryPage.astro'
+import ProductPage from '@/presentation/components/catalog/ProductPage.astro'
+import CartPage from '@/presentation/components/catalog/CartPage.astro'
+import NotFoundPage from '@/presentation/components/catalog/NotFoundPage.astro'
+
+const lang = getLang(Astro.currentLocale)
+const route = matchRoute(Astro.url.pathname)
+const search = (Astro.url.searchParams.get('q') ?? '').trim()
+
+const home = route?.page === 'home' ? await loadHome(lang, search) : null
+const category = route?.page === 'category' && route.id ? await loadCategory(lang, route.id) : null
+const product = route?.page === 'product' && route.id ? await loadProduct(lang, route.id) : null
+
+if (!route || category?.notFound || product?.notFound) Astro.response.status = 404
+---
+
+{!route && <NotFoundPage />}
+{home && <HomePage {...home} />}
+{category && <CategoryPage {...category} />}
+{product && <ProductPage {...product} />}
+{route?.page === 'cart' && <CartPage />}

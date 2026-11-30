@@ -1,4 +1,6 @@
 import { drainOutbox, SYNC_TAG } from './pwa/outbox'
+import { buildPath, matchRoute } from './i18n/routes'
+import { langs } from './i18n/ui'
 
 // ---------- Configuración ----------
 
@@ -28,12 +30,13 @@ const MAX_IMAGES = 300
 const OFFLINE_URL = '/offline.html'
 const ICON = '/icons/icon-192.webp'
 
-// Páginas públicas que sí se guardan para verlas sin conexión
-const PUBLIC_PAGES = ['/', '/carrito', '/citas', '/en', '/en/cart']
-const PUBLIC_PREFIXES = ['/categoria/', '/producto/', '/en/category/', '/en/product/']
+// Páginas públicas que sí se guardan para verlas sin conexión: todo el catálogo en cualquier
+// idioma de translations.json (lo reconoce matchRoute) más las de fuera del catálogo listadas aquí
+const EXTRA_PUBLIC_PAGES = ['/citas']
 
-// HTML del shell: se guarda al instalar para que la tienda abra aunque sea la primera vez sin red
-const SHELL_PAGES = PUBLIC_PAGES
+// HTML del shell: inicio y carrito de cada idioma. Se guarda al instalar para que la tienda
+// abra aunque sea la primera vez sin red
+const SHELL_PAGES = [...langs.flatMap((lang) => [buildPath(lang, 'home'), buildPath(lang, 'cart')]), ...EXTRA_PUBLIC_PAGES]
 
 // Nunca se cachean: sesión, pagos, pedidos, panel y peticiones al backend
 const NEVER_CACHE = [
@@ -41,7 +44,7 @@ const NEVER_CACHE = [
    '/pedido/', '/login', '/registro', '/datos-fiscales', '/sw.js',
 ]
 
-const isPublicPage = (path) => PUBLIC_PAGES.includes(path) || PUBLIC_PREFIXES.some((p) => path.startsWith(p))
+const isPublicPage = (path) => matchRoute(path) !== null || EXTRA_PUBLIC_PAGES.includes(path)
 
 // Cubre navegaciones reales y las que hace ClientRouter de Astro con fetch
 const isPage = (request) =>

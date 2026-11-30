@@ -13,6 +13,9 @@ const token = (name) => {
   return match[1].trim();
 };
 
+// Idiomas: los que existan en src/i18n/translations.json (agregar uno ahí basta)
+const translations = JSON.parse(readFileSync(new URL('./src/i18n/translations.json', import.meta.url), 'utf8'));
+
 // import vitePwa from '@vite-pwa/astro';
 import { AstroPWAIntegration } from '@vite-pwa/astro';
 
@@ -24,7 +27,7 @@ export default defineConfig({
   
   i18n: {
     defaultLocale: 'es',
-    locales: ['es', 'en'],
+    locales: Object.keys(translations),
     routing: {
       prefixDefaultLocale: false,
     },

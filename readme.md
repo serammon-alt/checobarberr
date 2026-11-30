@@ -190,6 +190,22 @@ El adaptador de Vercel no incluye servidor de preview, así que `npm preview` no
 - **Rendimiento:** logo en WebP con prioridad de carga, imágenes con `width`/`height` y `lazy`, directivas `client:visible`/`client:idle` y WebSocket diferido.
 - **SEO:** `title` y `description` por página, `canonical`, Open Graph, JSON-LD `Product`, y `sitemap.xml` y `robots.txt` dinámicos. Resultados y análisis completos en `reporte-p31.md`. 
 
+## Idiomas (i18n)
+
+El catálogo (inicio, categoría, producto y carrito) existe en todos los idiomas sin duplicar páginas:
+
+| Pieza | Archivo |
+| --- | --- |
+| Textos y nombres de rutas de cada idioma | `front/src/i18n/translations.json` |
+| Extrae el idioma pedido (`t`, `getLang`) | `front/src/i18n/ui.ts` |
+| Arma y lee las URLs (`/en/product/1` ↔ `/producto/1`) | `front/src/i18n/routes.ts` |
+| Una sola página para todos los idiomas | `front/src/pages/[...path].astro` |
+| Vista de cada página | `front/src/presentation/components/catalog/` |
+
+El español va sin prefijo (`/producto/1`) y los demás idiomas con su código (`/en/product/1`). `astro.config.mjs` toma la lista de idiomas del JSON.
+
+**Agregar un idioma:** copia el bloque `"en"` de `translations.json` con un código nuevo (por ejemplo `"fr"`) y traduce `name`, `ogLocale`, `routes` y `ui`. No hace falta crear carpetas ni páginas: `/fr`, `/fr/produit/1`, el selector, `hreflang`, el sitemap y el modo offline lo incluyen solos.
+
 ## Solución de problemas
 
 | Síntoma                                                 | Causa y solución                                                                                                     |

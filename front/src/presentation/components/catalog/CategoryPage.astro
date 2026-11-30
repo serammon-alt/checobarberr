@@ -1,0 +1,20 @@
+---
+import { getLang, t } from '@/i18n/ui'
+import { truncate } from '@/presentation/components/lib/seo'
+import Shop from '@/presentation/components/customer/Shop.astro'
+import BaseLayout from '@/presentation/components/layout/BaseLayout.astro'
+import type { CategoryData } from './loaders'
+
+type Props = CategoryData
+
+const { id, categories, category, error } = Astro.props
+const lang = getLang(Astro.currentLocale)
+
+const name = category?.name ?? t(lang, 'categoryFallback')
+const title = truncate(`${name} | ChecoBarber`, 60)
+const description = truncate(category?.description?.trim() || t(lang, 'categoryDescription', { name }), 160)
+---
+
+<BaseLayout title={title} description={description} noindex={!category}>
+   <Shop categories={categories} products={category?.products ?? []} activeCategoryId={id} error={error} />
+</BaseLayout>

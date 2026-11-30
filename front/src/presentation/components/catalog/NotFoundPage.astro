@@ -1,0 +1,18 @@
+---
+import { localizeHref } from '@/i18n/routes'
+import { getLang, t } from '@/i18n/ui'
+import { buttonVariants } from '@/presentation/components/ui/button'
+import BaseLayout from '@/presentation/components/layout/BaseLayout.astro'
+
+const lang = getLang(Astro.currentLocale)
+---
+
+<BaseLayout title={t(lang, 'notFoundTitle')} noindex>
+   <div class="mx-auto w-full max-w-300 px-4 py-10 md:px-7.5">
+      <h1 class="mb-3 text-2xl font-bold">404</h1>
+      <p class="mb-6">{t(lang, 'notFoundText')}</p>
+      <a href={localizeHref('/', lang)} class={buttonVariants({ variant: 'outline', size: 'lg' })}>
+         {t(lang, 'backToCatalog')}
+      </a>
+   </div>
+</BaseLayout>

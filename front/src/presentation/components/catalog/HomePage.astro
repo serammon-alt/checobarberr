@@ -1,0 +1,17 @@
+---
+import { getLang, t } from '@/i18n/ui'
+import Shop from '@/presentation/components/customer/Shop.astro'
+import BaseLayout from '@/presentation/components/layout/BaseLayout.astro'
+import type { HomeData } from './loaders'
+
+type Props = HomeData
+
+const { categories, products, search, error } = Astro.props
+const lang = getLang(Astro.currentLocale)
+---
+
+<BaseLayout title={t(lang, 'homeTitle')} description={t(lang, 'homeDescription')}>
+   <div id="products">
+      <Shop categories={categories} products={products} search={search} error={error} />
+   </div>
+</BaseLayout>

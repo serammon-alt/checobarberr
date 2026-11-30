@@ -4,7 +4,7 @@ import TopBar from '@/presentation/components/layout/TopBar.astro'
 import Footer from '@/presentation/components/layout/Footer.astro'
 import NewProductToast from '@/presentation/components/shared/NewProductToast.astro'
 import { alternates } from '@/i18n/routes'
-import { getLang, t } from '@/i18n/ui'
+import { defaultLang, dictionary, getLang, langs, t } from '@/i18n/ui'
 import { BRAND_COLOR } from '@/styles/tokens'
 
 interface Props {
@@ -33,9 +33,13 @@ const base = Astro.site ?? new URL(Astro.url.origin)
 const canonicalUrl = new URL(canonical ?? Astro.url.pathname, base).href
 const imageUrl = new URL(image, base).href
 
-// Versiones del mismo contenido en cada idioma (solo páginas que existen en es y en)
+// Versiones del mismo contenido en cada idioma (solo páginas del catálogo)
 const versions = alternates(Astro.url.pathname).map((v) => ({ ...v, href: new URL(v.path, base).href }))
-const spanish = versions.find((v) => v.lang === 'es')
+const fallback = versions.find((v) => v.lang === defaultLang)
+
+// Open Graph: locale de este idioma y de los demás (es_MX, en_US...), desde translations.json
+const ogLocale = dictionary(lang).ogLocale
+const ogAlternates = langs.filter((code) => code !== lang).map((code) => dictionary(code).ogLocale)
 ---
 
 <!doctype html>
@@ -54,12 +58,12 @@ const spanish = versions.find((v) => v.lang === 'es')
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
     {versions.map((v) => <link rel="alternate" hreflang={v.lang} href={v.href} />)}
-    {spanish && <link rel="alternate" hreflang="x-default" href={spanish.href} />}
+    {fallback && <link rel="alternate" hreflang="x-default" href={fallback.href} />}
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
     <meta property="og:site_name" content={SITE_NAME} />
-    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'es_MX'} />
-    <meta property="og:locale:alternate" content={lang === 'en' ? 'es_MX' : 'en_US'} />
+    <meta property="og:locale" content={ogLocale} />
+    {ogAlternates.map((code) => <meta property="og:locale:alternate" content={code} />)}
     <meta property="og:type" content={type} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
