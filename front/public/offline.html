@@ -42,13 +42,14 @@
       <main>
          <h1>Sin conexión</h1>
          <p>
-         <strong>Esta página no está guardada en tu dispositivo</strong> y necesita internet para
-         cargarse. Las páginas que ya visitaste siguen disponibles.
+         <strong>Esta página necesita internet</strong>. Sin conexión puedes recorrer todo el
+         catálogo (inicio, categorías, productos y carrito, en español e inglés). Iniciar sesión,
+         pagar, ver tus pedidos y buscar requieren conexión.
          </p>
          <button type="button" onclick="location.reload()">Reintentar</button>
 
          <section id="visitadas" hidden>
-         <h2>Páginas que ya visitaste</h2>
+         <h2>Disponibles sin conexión</h2>
          <ul id="lista"></ul>
          </section>
       </main>
@@ -61,7 +62,7 @@
          try {
             if (!('caches' in window) || !(await caches.has('paginas-catalogo-v1'))) return
             const cache = await caches.open('paginas-catalogo-v1')
-            const requests = (await cache.keys()).slice(0, 30)
+            const requests = await cache.keys()
             const lista = document.getElementById('lista')
 
             for (const req of requests) {

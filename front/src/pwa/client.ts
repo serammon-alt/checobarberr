@@ -57,4 +57,17 @@ export function initPwaClient(): void {
    if (!('serviceWorker' in navigator)) return
    window.addEventListener('online', flushQueue)
    if (navigator.onLine) flushQueue()
+
+   // Pide al SW que guarde todo el catálogo para navegarlo sin conexión.
+   // El SW decide si toca (como máximo cada 30 min, o siempre tras una versión nueva).
+   window.addEventListener('online', warmCatalog)
+   navigator.serviceWorker.addEventListener('controllerchange', warmCatalog)
+   warmCatalog()
+}
+
+async function warmCatalog(): Promise<void> {
+   if (!navigator.onLine) return
+   // Sin límite de espera: en la primera visita el SW tarda en instalarse
+   const reg = await navigator.serviceWorker.ready
+   reg.active?.postMessage({ type: 'WARM_CATALOG' })
 }
