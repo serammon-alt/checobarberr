@@ -8,6 +8,11 @@
 @theme {
     --breakpoint-xs: 22.5rem;
     --breakpoint-xl: 75rem;
+
+    /* Colores de marca. Fuente única: también los leen el manifiesto de la PWA
+       (astro.config.mjs) y <meta name="theme-color"> (src/styles/tokens.ts). */
+    --color-brand: #fde2be;
+    --color-brand-surface: #ffffff;
 }
 
 

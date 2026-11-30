@@ -2,7 +2,16 @@ import { defineConfig, envField } from 'astro/config';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
 import vercel from '@astrojs/vercel';
+
+// Colores de la PWA tomados de los tokens de diseño (src/styles/global.css)
+const css = readFileSync(new URL('./src/styles/global.css', import.meta.url), 'utf8');
+const token = (name) => {
+  const match = css.match(new RegExp(`--${name}:\\s*([^;]+);`));
+  if (!match) throw new Error(`Falta el token --${name} en global.css`);
+  return match[1].trim();
+};
 
 // import vitePwa from '@vite-pwa/astro';
 import { AstroPWAIntegration } from '@vite-pwa/astro';
@@ -42,8 +51,8 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        theme_color: '#fde2be',
-        background_color: '#ffffff',
+        theme_color: token('color-brand'),
+        background_color: token('color-brand-surface'),
         icons: [
           { src: '/icons/icon-192.webp', sizes: '192x192', type: 'image/webp' },
           { src: '/icons/icon-512.webp', sizes: '512x512', type: 'image/webp' },

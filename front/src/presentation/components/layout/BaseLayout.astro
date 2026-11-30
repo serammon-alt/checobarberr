@@ -5,6 +5,7 @@ import Footer from '@/presentation/components/layout/Footer.astro'
 import NewProductToast from '@/presentation/components/shared/NewProductToast.astro'
 import { alternates } from '@/i18n/routes'
 import { getLang, t } from '@/i18n/ui'
+import { BRAND_COLOR } from '@/styles/tokens'
 
 interface Props {
   title?: string
@@ -48,7 +49,7 @@ const spanish = versions.find((v) => v.lang === 'es')
 
     <title>{title}</title>
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#fde2be" />
+    <meta name="theme-color" content={BRAND_COLOR} />
 
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />

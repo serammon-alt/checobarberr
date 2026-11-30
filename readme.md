@@ -2,6 +2,17 @@
 
 Tienda en línea con catálogo, carrito, pagos (Mercado Pago y PayPal), agenda de citas y panel de administración. Proyecto de la materia Programación Web II (práctica P3-1: auditoría de calidad con Lighthouse).
 
+## En línea
+
+| Parte | URL | Servicio |
+| --- | --- | --- |
+| Tienda (front) | https://checobarberr.vercel.app | Vercel |
+| API GraphQL (back) | https://checobarberr-api.onrender.com | Render (plan gratis) |
+| PostgreSQL | proyecto `checobarber` | Neon |
+| MongoDB | `Cluster0`, base `checobarber` | MongoDB Atlas |
+
+El back en Render se duerme tras ~15 minutos sin uso; la primera visita después tarda alrededor de un minuto. Antes de medir con Lighthouse, abre la URL del back y espera a que responda.
+
 ## Stack
 
 | Capa               | Tecnología                                                |
@@ -23,12 +34,17 @@ Tienda en línea con catálogo, carrito, pagos (Mercado Pago y PayPal), agenda d
 
 ### 1. Base de datos
 
-El esquema SQL **no está incluido en el repositorio**. Debes crear la base y cargar las tablas desde un respaldo:
+El esquema está en `back/db.sql` y las migraciones en `back/migrations/`:
 
 ```bash
 psql -U postgres -c "CREATE DATABASE ecommerce;"
-psql -U postgres -d ecommerce -f respaldo.sql
+psql -U postgres -d ecommerce -f back/db.sql
+psql -U postgres -d ecommerce -c "ALTER TABLE pedido DROP COLUMN metodo_pago, DROP COLUMN estado_pago, DROP COLUMN pago_ref;"
+psql -U postgres -d ecommerce -f back/migrations/001_pagos.sql
+psql -U postgres -d ecommerce -f back/migrations/002_citas_google.sql
 ```
+
+El `ALTER TABLE` es necesario porque `db.sql` ya crea `metodo_pago` y `estado_pago` con valores viejos, y `001_pagos.sql` las vuelve a agregar con los valores que usa el código (`aprobado`, `efectivo`, …). Sin él, la migración falla. Las tablas de facturación (`factura`, `datos_fiscales`) no vienen en el repositorio.
 
 Tablas que usa el sistema: `usuario`, `categoria`, `producto`, `pedido`, `detalle_pedido`, `servicio` y `cita`. Si activaste la facturación, también `factura` y `datos_fiscales`.
 
@@ -147,7 +163,7 @@ La práctica audita **3 páginas**, siempre en Mobile y con las mismas URLs ante
 
 Los ids `1` deben existir en tu base de datos. Si no, usa una categoría y un producto reales.
 
-En producción: `https://checo-barber.vercel.app/`, `/categoria/1` y `/producto/1`.
+En producción: `https://checobarberr.vercel.app/`, `/categoria/1` y `/producto/1`.
 ## Cómo auditar
 1. Abre la página en una **ventana de incógnito** (visitante anónimo, sin extensiones).
 2. `F12` → pestaña **Lighthouse** → **Mode: Navigation** → **Device: Mobile**.
